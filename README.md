@@ -14,7 +14,7 @@ Untuk membaca hasilnya, buka judul bab pada tabel. Untuk mencoba sendiri, mulai 
 | [4. Representing Data and Engineering Features](notebooks/chapter_04_representing_data_and_engineering_features.ipynb) | Kapan kategori, interval, interaksi, transformasi logaritmik, dan seleksi fitur membantu? | Pada Citi Bike, R² uji random forest naik dari −0,04 dengan stempel waktu menjadi 0,84 dengan jam dan hari. |
 | [5. Model Evaluation and Improvement](notebooks/chapter_05_model_evaluation_and_improvement.ipynb) | Bagaimana memilih model dengan validasi silang, mengatur ambang, dan membaca metrik klasifikasi serta regresi? | Tebakan kelas mayoritas mencapai akurasi 90% tanpa mendeteksi satu pun angka sembilan. |
 | [6. Algorithm Chains and Pipelines](notebooks/chapter_06_algorithm_chains_and_pipelines.ipynb) | Apa akibatnya jika fitur dipilih sebelum validasi? | Pada data acak, R² validasi sebesar 0,91 berubah menjadi −0,25 setelah seleksi fitur dipindahkan ke dalam tiap lipatan. |
-| [7. Working with Text Data](notebooks/chapter_07_working_with_text_data.ipynb) | Bagaimana hitungan kata, TF–IDF, n-gram, dan lematisasi mewakili ulasan film? Bagaimana LDA menemukan topik? | Regresi logistik dengan hitungan kata mencapai akurasi 85,0% pada 25.000 ulasan uji setelah dilatih pada sampel 4.000 ulasan. |
+| [7. Working with Text Data](notebooks/chapter_07_working_with_text_data.ipynb) | Bagaimana hitungan kata, TF–IDF, n-gram, dan lematisasi mewakili ulasan film? Bagaimana LDA menemukan topik? | Regresi logistik dengan hitungan kata memprediksi 21.973 dari 25.000 ulasan uji dengan benar setelah dilatih pada 25.000 ulasan. Akurasi ujinya 87,89%. |
 | [8. Wrapping Up](notebooks/chapter_08_wrapping_up.ipynb) | Apa yang perlu diuji sebelum model dipakai? | Transformer tambahan memakai parameter yang diberikan, menolak perubahan jumlah fitur, dan dapat digabung dengan regresi logistik. |
 
 ## Menjalankan percobaan
@@ -36,16 +36,16 @@ Untuk mencoba dua bab saja, misalnya Bab 1 dan 5, gunakan perintah berikut setel
 .\.venv\Scripts\python.exe scripts/verify_notebooks.py --chapter 1 5
 ```
 
-Skrip pemeriksaan membuka kernel baru untuk setiap bab, memvalidasi struktur notebook, menjalankan kode, dan menyimpan keluaran ke berkas yang sama. Ringkasan eksekusi lokal tersedia di `tmp/last_execution.json`. Pada komputer pengujian, Bab 3 memerlukan sekitar 51 menit dan Bab 7 sekitar 12 menit. Waktu dapat berbeda menurut perangkat dan ketersediaan data lokal.
+Skrip pemeriksaan membuka kernel baru untuk setiap bab, memvalidasi struktur notebook, menjalankan kode, dan menyimpan keluaran ke berkas yang sama. Ringkasan eksekusi lokal tersedia di `tmp/last_execution.json`. Pada komputer pengujian, Bab 3 memerlukan sekitar 11 menit dengan tiga utas BLAS dan Bab 7 sekitar 39 menit dengan satu utas BLAS. Waktu dapat berbeda menurut perangkat dan ketersediaan data lokal.
 
-**Hasil pemeriksaan.** Seluruh 493 sel kode dalam delapan notebook selesai dijalankan dan menghasilkan 166 gambar. Pada Bab 3, tiga pelatihan NMF mencapai batas iterasi sebelum konvergen. Galat rekonstruksi latih berkurang dari 298,66 pada 10 komponen menjadi 71,98 pada 500 komponen. Tabel di bagian NMF menjelaskan batas iterasi dan cara membaca hasilnya.
+**Hasil pemeriksaan.** Seluruh 493 sel kode dalam delapan notebook selesai dijalankan dan menghasilkan 166 gambar. Pada pengujian ulang Bab 3 dan 7, semua 144 sel kode selesai tanpa galat atau peringatan di dalam notebook. Empat model NMF untuk rekonstruksi wajah memenuhi kriteria konvergensi dalam 930–1.380 iterasi. Pada 516 citra uji, RMSE piksel turun dari 0,10357 dengan 10 komponen menjadi 0,04272 dengan 500 komponen.
 
 ## Data dan batas percobaan
 
 - [Daftar sumber data](data/SOURCES.json) mencatat asal data, penggunaan per bab, dan nilai SHA-256 untuk berkas Boston serta arsip IMDb. Iris, Digits, dan data kanker tersedia melalui scikit-learn. Adult, Citi Bike, serta harga RAM tersedia melalui mglearn.
 - `prepare_data.py` menyiapkan Labeled Faces in the Wild dan IMDb di `.cache/`. Unduhan pertama memerlukan internet. Instalasi model bahasa Inggris spaCy juga memerlukan akses ke GitHub.
 - Boston Housing digunakan untuk mengulang contoh historis pada Bab 2, 4, dan 6. Fitur B dibangun dari proporsi penduduk berdasarkan ras dengan asumsi yang bermasalah. Salinan lokal mempertahankan bentuk data contoh buku.
-- Bab 7 mengambil 2.000 ulasan positif dan 2.000 ulasan negatif dari bagian latih dengan `random_state=0`. Semua 25.000 ulasan uji tetap digunakan untuk model hitungan kata. Untuk memakai seluruh 25.000 ulasan latih, ubah `FULL_IMDB = False` menjadi `True` dan jalankan ulang notebook. Skor yang tercantum di sini berasal dari mode sampel.
+- Bab 7 memakai seluruh 50.000 ulasan berlabel IMDb sesuai pembagian asli. Setiap bagian memuat 12.500 ulasan positif dan 12.500 ulasan negatif. Pencarian n-gram memakai lima lipatan dari 25.000 ulasan latih dan mencapai akurasi validasi 90,64%. Model LDA juga memakai seluruh ulasan latih. Khusus untuk percobaan lematisasi, buku menguji situasi dengan sedikit label. Setiap pembagian memakai 250 ulasan untuk pelatihan dan 24.750 untuk validasi di dalam korpus latih.
 
 ## Penyesuaian kode dan pemeriksaan
 
@@ -55,9 +55,10 @@ Kode mengikuti [notebook penulis pada revisi ea60cf6](https://github.com/amuelle
 | --- | --- |
 | Persiapan | Impor dari `preamble.py` diganti sel persiapan mandiri. Peta warna disesuaikan dengan Matplotlib. Fungsi pemuat Boston memakai berkas lokal. |
 | Bab 2–4 | Diagram digambar dengan Matplotlib tanpa program eksternal Graphviz. Penyesuaian lain meliputi solver, inisialisasi NMF, pembacaan piksel, `sparse_output`, `get_feature_names_out`, dan urutan argumen transformer. |
+| Bab 3 | Rekonstruksi menggunakan NMF dengan pembaruan multiplikatif, inisialisasi `nndsvdar`, dan toleransi 0,0001. Basis 100 komponen dipakai kembali untuk membandingkan NMF, PCA, dan K-Means pada pembagian yang sama. |
 | Bab 5 | Indeks validasi bagian dalam dipetakan kembali ke data latih luar. Hasil manual diperiksa terhadap scikit-learn pada kelima lipatan. Akurasi dihitung dari prediksi kelas saat pencarian memakai ROC AUC. Sel kosong di akhir bab diisi contoh MAE, MSE, dan R². |
 | Bab 6 | Skor Ridge diberi label R². Pencarian parameter dibatasi satu proses. Prediksi model terpilih dibandingkan dengan hasil pelatihan ulang. |
-| Bab 7 | Pemilihan folder menggantikan perintah penghapusan data. Regresi logistik memakai liblinear. Tokenisasi, jumlah topik LDA, dan identifikasi topik musik disesuaikan dengan pustaka serta korpus yang dipakai. |
+| Bab 7 | Hanya folder `neg` dan `pos` yang dibaca. Regresi logistik memakai liblinear. Pencarian n-gram menghitung frasa sekali, lalu memilih fitur dan mempelajari bobot TF–IDF di setiap lipatan latih. Pada pemeriksaan terpisah dengan 200 ulasan IMDb, seluruh 90 skor dan 1.906 fitur sesuai dengan implementasi acuan scikit-learn. spaCy memproses dokumen secara berkelompok. |
 | Bab 8 | Transformer memeriksa jumlah fitur dan memakai parameter konstruktor. Pengujian mencakup perubahan parameter, kesalahan bentuk data, dan integrasi dengan pipeline. |
 
 ## Referensi
