@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "name": "boston_housing.csv",
+      "path": "data/boston_housing.csv",
+      "chapters": [2, 4, 6],
+      "sha256": "f5ed24dadde84ce2a3cf4a8079991777e34fb5978af06cc174954ac7a72181c7",
+      "rows": 506,
+      "columns": 14,
+      "url": "https://www.openml.org/d/531",
+      "origin": "Harrison, D. and Rubinfeld, D. L. (1978). Hedonic prices and the demand for clean air. Journal of Environmental Economics and Management 5, 81-102. StatLib copy, retrieved through OpenML dataset 531 (version 1).",
+      "note": "scikit-learn removed load_boston in 1.2. mglearn.datasets.load_extended_boston needs the 506 x 13 data used by the book; the local copy keeps those examples reproducible. Column B encodes a racial proportion and the dataset is kept only to reproduce the book; see Chapter 2."
+    },
+    {
+      "name": "aclImdb_v1.tar.gz",
+      "path": ".cache/downloads/aclImdb_v1.tar.gz",
+      "chapters": [7],
+      "prepared_by": "scripts/prepare_data.py",
+      "sha256": "c40f74a18d3b61f90feba1e17730e0d38e8b97c05fde7008942e91923d1658fe",
+      "bytes": 84125825,
+      "url": "https://ai.stanford.edu/~amaas/data/sentiment/aclImdb_v1.tar.gz",
+      "origin": "Maas, A. L. et al. (2011). Learning Word Vectors for Sentiment Analysis. ACL 2011."
+    },
+    {
+      "name": "lfw_home",
+      "path": ".cache/scikit_learn_data/lfw_home",
+      "chapters": [3],
+      "prepared_by": "scripts/prepare_data.py",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.datasets.fetch_lfw_people.html",
+      "origin": "Huang, G. B. et al. (2007). Labeled Faces in the Wild. University of Massachusetts, Amherst, Technical Report 07-49."
+    }
+  ],
+  "packaged_with_mglearn": ["adult.data", "citibike.csv", "ram_price.csv"]
+}
